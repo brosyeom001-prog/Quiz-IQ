@@ -3,9 +3,7 @@ name: Build Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 permissions:
   contents: read
@@ -13,7 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,23 +26,72 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Verify Android project files
+      - name: Locate and verify Android project
+        id: locate
         shell: bash
         run: |
           set -euo pipefail
-          test -f settings.gradle || { echo "::error::Missing settings.gradle in repository root"; exit 1; }
-          test -f build.gradle || { echo "::error::Missing root build.gradle in repository root"; exit 1; }
-          test -f app/build.gradle || { echo "::error::Missing app/build.gradle"; exit 1; }
-          test -f app/src/main/AndroidManifest.xml || { echo "::error::Missing AndroidManifest.xml"; exit 1; }
-          test -f app/src/main/assets/site/index.html || { echo "::error::Missing app/src/main/assets/site/index.html"; exit 1; }
+          echo "Repository files:"
+          find . -maxdepth 5 -type f \
+            \( -name 'settings.gradle' -o -name 'settings.gradle.kts' \
+               -o -name 'build.gradle' -o -name 'build.gradle.kts' \
+               -o -name 'AndroidManifest.xml' -o -name 'index.html' \) \
+            -not -path './.git/*' -not -path './.gradle/*' | sort | head -200
+
+          PROJECT_DIR=""
+          while IFS= read -r candidate; do
+            candidate="${candidate#./}"
+            dir="$(dirname "$candidate")"
+            if [ -f "$dir/app/build.gradle" ] || [ -f "$dir/app/build.gradle.kts" ]; then
+              PROJECT_DIR="$dir"
+              break
+            fi
+          done < <(find . -maxdepth 6 -type f \
+            \( -name 'settings.gradle' -o -name 'settings.gradle.kts' \) \
+            -not -path './.git/*' -not -path './.gradle/*' | sort)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "::error::Could not find an Android Gradle project. Expected settings.gradle and app/build.gradle in the same project folder."
+            echo "Check whether your repository contains app/build.gradle and settings.gradle."
+            exit 1
+          fi
+
+          echo "Android project folder: $PROJECT_DIR"
+          if [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
+            echo "::error::Found Gradle project at $PROJECT_DIR but AndroidManifest.xml is missing at app/src/main/AndroidManifest.xml"
+            exit 1
+          fi
+
+          if [ ! -f "$PROJECT_DIR/app/src/main/assets/site/index.html" ]; then
+            echo "::warning::App HTML was not found at app/src/main/assets/site/index.html. APK may build but WebView may show a blank screen."
+          fi
+
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle -p "${{ steps.locate.outputs.project_dir }}" assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Find and upload APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="${{ steps.locate.outputs.project_dir }}"
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::APK was not created at $APK"
+            find "$PROJECT_DIR/app/build/outputs" -maxdepth 6 -type f 2>/dev/null || true
+            exit 1
+          fi
+          mkdir -p upload
+          cp "$APK" upload/Quiz-IQ-debug.apk
+
+      - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Quiz-IQ-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: upload/Quiz-IQ-debug.apk
           if-no-files-found: error
           retention-days: 14
