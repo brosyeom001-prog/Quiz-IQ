@@ -1,4 +1,4 @@
-name: Build Quiz IQ APK
+name: Build Android debug APK
 
 on:
   workflow_dispatch:
@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   build:
-    name: Build Android debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,53 +19,22 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
-      - name: Locate Android Gradle project
-        id: project
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f android/settings.gradle || -f android/settings.gradle.kts ]]; then
-            echo "dir=android" >> "$GITHUB_OUTPUT"
-          elif [[ -f settings.gradle || -f settings.gradle.kts ]]; then
-            echo "dir=." >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Android Gradle project not found. Expected android/settings.gradle or settings.gradle. Upload the complete Android project."
-            echo "Repository files:"
-            find . -maxdepth 3 -type f | sort | head -200
-            exit 1
-          fi
-
+      - name: Verify Android project files
+        run: | test -f settings.gradle || (echo "::error::Missing settings.gradle in repository root"; exit 1) test -f build.gradle || (echo "::error::Missing root build.gradle in repository root"; exit 1) test -f app/build.gradle || (echo "::error::Missing app/build.gradle"; exit 1) test -f app/src/main/AndroidManifest.xml || (echo "::error::Missing AndroidManifest.xml"; exit 1) test -f app/src/main/assets/site/index.html || (echo "::error::Missing app HTML at app/src/main/assets/site/index.html"; exit 1) 
       - name: Build debug APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          gradle --no-daemon -p "${{ steps.project.outputs.dir }}" assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Find and verify APK
-        id: apk
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="$(find . -type f -path '*/build/outputs/apk/debug/*.apk' -not -path './.gradle/*' | head -n 1)"
-          if [[ -z "$APK" || ! -s "$APK" ]]; then
-            echo "::error::Build finished but no debug APK was found."
-            find . -type f -path '*/build/outputs/*' -print
-            exit 1
-          fi
-          echo "path=$APK" >> "$GITHUB_OUTPUT"
-          ls -lh "$APK"
-
-      - name: Upload debug APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Quiz-IQ-debug-apk
-          path: ${{ steps.apk.outputs.path }}
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
