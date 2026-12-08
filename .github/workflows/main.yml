@@ -3,7 +3,9 @@ name: Build Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,7 +30,15 @@ jobs:
           gradle-version: "8.9"
 
       - name: Verify Android project files
-        run: | test -f settings.gradle || (echo "::error::Missing settings.gradle in repository root"; exit 1) test -f build.gradle || (echo "::error::Missing root build.gradle in repository root"; exit 1) test -f app/build.gradle || (echo "::error::Missing app/build.gradle"; exit 1) test -f app/src/main/AndroidManifest.xml || (echo "::error::Missing AndroidManifest.xml"; exit 1) test -f app/src/main/assets/site/index.html || (echo "::error::Missing app HTML at app/src/main/assets/site/index.html"; exit 1) 
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f settings.gradle || { echo "::error::Missing settings.gradle in repository root"; exit 1; }
+          test -f build.gradle || { echo "::error::Missing root build.gradle in repository root"; exit 1; }
+          test -f app/build.gradle || { echo "::error::Missing app/build.gradle"; exit 1; }
+          test -f app/src/main/AndroidManifest.xml || { echo "::error::Missing AndroidManifest.xml"; exit 1; }
+          test -f app/src/main/assets/site/index.html || { echo "::error::Missing app/src/main/assets/site/index.html"; exit 1; }
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
