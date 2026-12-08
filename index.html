@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Quiz IQ – Khmer Quiz Video Maker</title>
+<style>
+:root{--navy:#03143b;--blue:#006dff;--cyan:#49eaff;--purple:#873cff;--gold:#ffd21f;--green:#00c875}
+*{box-sizing:border-box} body{margin:0;background:#02091d;color:#fff;font-family:system-ui,"Noto Sans Khmer",sans-serif}
+.app{max-width:1200px;margin:auto;min-height:100vh;display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,520px);gap:18px;padding:16px}
+.editor{background:#0b1733;border:1px solid #203b70;border-radius:16px;padding:16px;height:max-content}
+h1{font-size:20px;margin:0 0 12px} h2{font-size:15px;margin:16px 0 6px;color:#9beaff}
+label{display:block;font-size:13px;color:#c8d8ff;margin:9px 0 5px}
+input,textarea,select{width:100%;padding:11px;border-radius:9px;border:1px solid #34517f;background:#06122d;color:white;font:inherit}
+input[type=checkbox]{width:auto;margin-right:6px} input[type=range]{padding:0}
+textarea{min-height:66px;resize:vertical} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:6px;align-items:flex-end}.row>*{flex:1;min-width:0}.row>button{flex:0 0 auto}
+.admin-card{background:#071a3a;border:1px solid #3a5c91;border-radius:12px;padding:12px;margin-bottom:14px}.admin-card h2{margin-top:0}.admin-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.admin-actions button{margin:0}.admin-actions .hint{min-width:0}
+.action-row{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.action-row button{flex:0 0 auto;white-space:nowrap;margin:0;padding:9px 11px}
+#bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.bar button{flex:0 0 auto}
+@media(max-width:500px){.editor{padding:12px}.ctl button{font-size:12px;padding:8px 9px}.ctl select{min-width:165px}}
+button{border:0;border-radius:9px;padding:11px 13px;background:linear-gradient(135deg,#087bff,#6542ff);color:white;font-weight:700;font-size:14px;cursor:pointer;margin:5px 4px 0 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#24385f}button.green{background:#00a96b}button.danger{background:#a72b4d}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #203b70}
+.bar button{margin:0;background:#1a2c52;flex:1;min-width:90px}.bar button.on{background:linear-gradient(135deg,#087bff,#6542ff)}
+.panel{display:none}.panel.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px;max-height:110px;overflow:auto;margin:6px 0}
+.chips button{margin:0;padding:7px 11px;background:#1a2c52;min-width:38px}.chips button.on{background:var(--green)}
+.hint{font-size:12px;color:#9fb6e8;line-height:1.5}
+.value-readout{display:inline-block;float:right;min-width:42px;padding:2px 7px;margin-left:6px;border-radius:6px;background:#102d58;border:1px solid #3676bd;color:#7fe7ff;font-size:12px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:#18bfff}
+pre.hint{background:#06122d;border:1px solid #27447a;border-radius:9px;padding:10px;white-space:pre-wrap;margin:6px 0}
+.sub{display:none}.sub.on{display:block}
+.previewWrap{display:flex;justify-content:center;align-items:flex-start;position:sticky;top:12px;height:max-content}
+.pv{width:100%;display:flex;flex-direction:column;align-items:center}
+#cv{max-width:100%;max-height:72vh;border:2px solid #1e8dff;border-radius:14px;box-shadow:0 0 30px #006dff55;background:#02091d}
+.ctl{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start;margin-top:6px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px;scrollbar-width:thin}
+.ctl button{margin:0;flex:0 0 auto;white-space:nowrap;padding:9px 11px}.ctl select{width:auto;min-width:190px;flex:0 0 auto}
+#status{font-size:12px;color:#9dcaff;margin-top:8px;min-height:16px;text-align:center}
+.gbar{width:100%;height:5px;background:#1a2c52;border-radius:4px;overflow:hidden;margin-top:4px}.gbar i{display:block;height:100%;width:0;background:#18cfff}
+#dl a{color:#49eaff;font-size:13px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#12254d;border:1px solid #3a65b0;padding:10px 16px;border-radius:10px;font-size:13px;max-width:92vw;display:none;z-index:50}
+@media(max-width:860px){.app{display:flex;flex-direction:column;padding:10px}.previewWrap{order:-1;position:static}.editor{width:100%}#cv{max-height:60vh}}
+
+.bar{position:sticky;top:0;z-index:25;background:#0b1733;padding:8px 0}
+.settings-shortcuts{position:sticky;top:46px;z-index:20;display:flex;gap:6px;overflow-x:auto;background:#0b1733;padding:6px 0;scrollbar-width:thin}
+.settings-shortcuts button{flex:0 0 auto;margin:0;padding:8px 10px;font-size:12px}
+.device-card{margin-top:12px;padding:10px;border:1px solid #34517f;border-radius:10px;background:#06122d}
+.admin-gate{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:18px}
+.admin-gate.open{display:flex}.admin-modal{width:min(440px,100%);max-height:90vh;overflow:auto;background:#0b1733;border:1px solid #5579bd;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b}
+.admin-modal h2{text-align:center;color:#fff}.brand-icon{font-size:42px;text-align:center}.admin-modal hr{border:0;border-top:1px solid #34517f;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="editor">
+<h1 id="appBrand">🎓 Quiz IQ — Khmer Quiz Video Maker</h1>
+<div class="bar" id="bar">
+ <button data-tab="slide" class="on">✏️ Slides</button>
+ <button data-tab="script">📋 Script</button>
+ <button data-tab="styles">🎨 Styles</button>
+ <button data-tab="settings">⚙️ Settings</button>
+</div>
+
+<!-- SLIDES -->
+<div class="panel on" id="p-slide">
+ <div class="chips" id="chips"></div>
+ <div class="action-row"><button class="green" id="bAdd">＋ Add</button><button class="secondary" id="bDup">Duplicate</button><button class="danger" id="bDel">Delete</button></div>
+ <label>Question</label><textarea id="fq"></textarea>
+ <h2>Answer choices</h2>
+ <div class="grid2">
+  <div><label>ក (A)</label><input id="fa0"></div><div><label>ខ (B)</label><input id="fa1"></div>
+  <div><label>គ (C)</label><input id="fa2"></div><div><label>ឃ (D)</label><input id="fa3"></div>
+ </div>
+ <label>Correct answer</label><select id="fc"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+ <label>Question image (optional)</label><input id="fimgFile" type="file" accept="image/*" style="margin-top:6px">
+ <button class="green" id="bReveal">Reveal / hide answer</button>
+</div>
+
+<!-- SCRIPT -->
+<div class="panel" id="p-script">
+ <p class="hint">Paste your script for many slides at once. Separate slides with a blank line (or a line of <b>---</b>).</p>
+ <pre class="hint">1. កន្លែងណាដែលមានប្រាសាទអង្គរវត្ត?
+A. សៀមរាប
+B. ភ្នំពេញ
+C. បាត់ដំបង
+D. កំពត
+Answer: A
+Image: https://... (optional)</pre>
+ <textarea id="scriptBox" style="min-height:230px" placeholder="Paste script here..."></textarea>
+ <div class="action-row"><button class="green" id="bScrReplace">Replace all slides</button><button id="bScrAdd">Add to end</button><button class="secondary" id="bScrSample">Load sample</button></div>
+ <p class="hint" id="scrMsg"></p>
+</div>
+
+<!-- STYLES -->
+<div class="panel" id="p-styles">
+ <div class="settings-shortcuts"><button type="button" data-jump="fontSection">🔤 Fonts</button><button type="button" data-jump="countSection">⏱ Countdown</button><button type="button" data-jump="logoSection">🖼 Intro / Logo</button><button type="button" data-jump="gemSection">🤖 Gemini</button></div>
+ <h2 id="fontSection">🔤 Font settings</h2>
+ <label><input type="checkbox" data-k="style.boldAll"> Make all video text bold</label>
+ <label>Install a font from your phone (TTF / OTF / WOFF)</label><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
+ <p class="hint">Choose a font file from your Android Files or Downloads folder. It is stored in this browser.</p>
+ <div class="grid2">
+  <div><label>Khmer font</label><select data-k="style.kmFont"><option value="Noto Sans Khmer">Noto Sans Khmer</option><option value="Khmer OS Battambang">Khmer OS Battambang</option><option value="Khmer OS Siemreap">Khmer OS Siemreap</option><option value="Battambang">Battambang</option><option value="Hanuman">Hanuman</option><option value="Koulen">Koulen</option><option value="Moul">Moul</option><option value="system-ui">System default</option></select></div>
+  <div><label>English font</label><select data-k="style.enFont"><option value="Arial">Arial</option><option value="system-ui">System default</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Courier New">Courier New</option></select></div>
+ </div>
+ <h2>Look</h2>
+ <div class="grid2">
+  <div><label>Theme</label><select data-k="style.theme"><option value="blue">Neon Blue</option><option value="purple">Purple Night</option><option value="green">Emerald</option><option value="sunset">Sunset</option></select></div>
+  <div><label>Text size</label><input type="range" data-k="style.tscale" min="0.7" max="1.3" step="0.05"></div>
+ </div>
+ <label>Logo text</label><input data-k="style.logo">
+ <div class="grid2">
+  <div><label>Question title tag</label><input data-k="style.qTag"></div>
+  <div><label>Answer section tag</label><input data-k="style.aTag"></div>
+ </div>
+ <h2 id="logoSection">🎬 Question intro card (before every question)</h2>
+ <label><input type="checkbox" data-k="style.titleOn"> Show intro title card before each question</label>
+ <label><input type="checkbox" data-k="style.titleSpeak"> Read intro title aloud</label>
+ <div class="grid2">
+  <div><label>Khmer title prefix</label><input data-k="style.titleKm"></div>
+  <div><label>English title prefix</label><input data-k="style.titleEn"></div>
+ </div>
+ <label>Intro card duration (seconds)</label><input type="number" data-k="style.titleSecs" min="0.5" max="10" step="0.5">
+ <h2>🅰️ Answer choices design</h2>
+ <div class="grid2">
+  <div><label>Answer style</label><select data-k="style.ansStyle"><option value="filled">Filled cards</option><option value="outline">Outline cards</option><option value="minimal">Minimal</option><option value="pill">Rounded pills</option></select></div>
+  <div><label>Answer font size</label><input type="range" data-k="style.ansFont" min="0.75" max="1.4" step="0.05"></div>
+ </div>
+ <div class="grid2">
+  <div><label>Card background</label><input type="color" data-k="style.ansBg"></div>
+  <div><label>Border color</label><input type="color" data-k="style.ansBorder"></div>
+  <div><label>Text color</label><input type="color" data-k="style.ansText"></div>
+  <div><label>Correct answer color</label><input type="color" data-k="style.ansCorrect"></div>
+ </div>
+ <div class="grid2">
+  <div><label>Corner radius</label><input type="range" data-k="style.ansRadius" min="0" max="30" step="1"></div>
+  <div><label>Space between answers</label><input type="range" data-k="style.ansGap" min="2" max="28" step="1"></div>
+ </div>
+ <h2 id="countSection">Countdown &amp; sounds</h2>
+ <div class="grid2">
+  <div><label>Countdown duration (seconds)</label><input type="number" data-k="style.secs" min="1" max="60" step="1"></div>
+  <div><label>Show countdown</label><select data-k="style.timer"><option value="yes">Yes</option><option value="no">No</option></select></div>
+ </div>
+ <label>Countdown sound (plays once per count)</label>
+ <div class="row"><select data-k="style.cdSnd">
+  <option value="tick">Tick</option><option value="clock">Clock tick-tock</option><option value="beep">Beep</option><option value="drum">Drum</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="none">None</option></select>
+  <button class="secondary" id="tCd">▶ Test</button></div>
+ <label>Slide sound (when a new slide appears)</label>
+ <div class="row"><select data-k="style.slSnd">
+  <option value="whoosh">Whoosh</option><option value="swipe">Swipe</option><option value="pop">Pop</option><option value="chime">Chime</option><option value="click">Click</option><option value="none">None</option></select>
+  <button class="secondary" id="tSl">▶ Test</button></div>
+ <label>Reveal sound (correct answer)</label>
+ <div class="row"><select data-k="style.rvSnd">
+  <option value="ding">Correct ding</option><option value="fanfare">Fanfare</option><option value="applause">Applause</option><option value="none">None</option></select>
+  <button class="secondary" id="tRv">▶ Test</button></div>
+ <label>Sound effects volume</label><input type="range" data-k="style.vol" min="0" max="1" step="0.05">
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" id="p-settings">
+
+ <h2 id="gemSection">🤖 AI voice (Generate Audios)</h2>
+ <label><input type="checkbox" data-k="set.voiceOn"> Narrate slides with voice</label>
+ <label>AI voice provider</label>
+ <select data-k="set.prov"><option value="gemini">Gemini TTS (primary + Edge fallback)</option><option value="edge">Edge TTS Server</option><option value="browser">Browser voice (live only)</option><option value="openai">OpenAI TTS (API key)</option><option value="eleven">ElevenLabs (API key)</option></select>
+ <div class="sub" data-prov="gemini">
+  <label>Gemini API key</label><div class="row"><input id="gemKeyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off"><button id="gemKeyAdd">＋ Add key</button></div>
+  <div id="gemKeyList" class="hint" style="margin:8px 0"></div>
+  <button class="secondary" id="gemFetchModels">↻ Auto-fetch Gemini models</button>
+  <label>TTS models (one per line, tried in order)</label><textarea data-k="set.gemModels" rows="3"></textarea>
+  <div class="grid2"><div><label>Female voice</label><select data-k="set.gemFemale"><option>Kore</option><option>Aoede</option><option>Autonoe</option><option>Callirrhoe</option><option>Despina</option><option>Erinome</option><option>Gacrux</option><option>Laomedeia</option><option>Leda</option><option>Pulcherrima</option><option>Sulafat</option></select></div><div><label>Male voice</label><select data-k="set.gemMale"><option>Puck</option><option>Charon</option><option>Fenrir</option><option>Orus</option><option>Schedar</option><option>Umbriel</option><option>Achird</option><option>Algenib</option><option>Algieba</option><option>Enceladus</option></select></div></div>
+  <label>Selected voice</label><select data-k="set.gemVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Fenrir</option><option>Orus</option><option>Schedar</option><option>Umbriel</option></select>
+  <button class="secondary" id="gemTest">▶ Test Gemini voice</button>
+  <p class="hint">Gemini TTS voice availability and language quality depend on the selected model. The model list endpoint may not expose preview TTS models; known models remain available as manual entries.</p>
+ </div>
+ <div class="sub" data-prov="edge">
+  <label>Edge TTS server URLs (one per line)</label><textarea data-k="set.edgeUrls" rows="3"></textarea>
+  <div class="grid2"><div><label>Female voice</label><input data-k="set.edgeFemale"></div><div><label>Male voice</label><input data-k="set.edgeMale"></div></div>
+  <label>Voice gender</label><select data-k="set.edgeGender"><option value="female">Female</option><option value="male">Male</option></select>
+  <button class="secondary" id="edgeTest">▶ Test Edge server</button>
+ </div>
+
+ <div class="sub" data-prov="browser">
+  <div class="grid2">
+   <div><label>Language</label><input data-k="set.lang" placeholder="km-KH"></div>
+   <div><label>Speed</label><input type="range" data-k="set.rate" min="0.6" max="1.4" step="0.05"></div>
+  </div>
+  <label>Voice</label><select id="voiceSel" data-k="set.voice"><option value="">Auto (by language)</option></select>
+  <p class="hint">Needs a Khmer voice installed on your device (Android: Google Speech Services → Khmer). Browser voice cannot be recorded into the exported video — use OpenAI or ElevenLabs for voice inside the video.</p>
+ </div>
+ <div class="sub" data-prov="openai">
+  <label>API key</label><input type="password" data-k="set.oaKey" placeholder="sk-..." autocomplete="off">
+  <label>Base URL</label><input data-k="set.oaBase">
+  <div class="grid2">
+   <div><label>Model</label><select data-k="set.oaModel"><option>gpt-4o-mini-tts</option><option>tts-1</option><option>tts-1-hd</option></select></div>
+   <div><label>Voice</label><select data-k="set.oaVoice"><option>alloy</option><option>ash</option><option>coral</option><option>echo</option><option>fable</option><option>nova</option><option>onyx</option><option>sage</option><option>shimmer</option></select></div>
+  </div>
+ </div>
+ <div class="sub" data-prov="eleven">
+  <label>API key</label><input type="password" data-k="set.elKey" autocomplete="off">
+  <div class="grid2">
+   <div><label>Voice ID</label><input data-k="set.elVoice"></div>
+   <div><label>Model</label><select data-k="set.elModel"><option>eleven_multilingual_v2</option><option>eleven_turbo_v2_5</option><option>eleven_flash_v2_5</option></select></div>
+  </div>
+ </div>
+ <p class="hint">API keys are stored only in this browser (localStorage) and sent only to the provider you pick.</p>
+
+ <h2>🎨 Logo settings</h2>
+ <label><input type="checkbox" data-k="style.logoOn"> Show logo</label>
+ <label>Logo text</label><input data-k="style.logo">
+ <label>Upload logo image</label><input id="logoFile" type="file" accept="image/*">
+ <button class="danger" id="logoRemove">Remove uploaded logo</button>
+ <div class="grid2"><div><label>Logo size</label><input type="range" min="20" max="140" data-k="style.logoSize"></div><div><label>Border thickness</label><input type="range" min="0" max="12" data-k="style.logoBorderW"></div></div>
+ <div class="grid2"><div><label>Logo X (%)</label><input type="range" min="0" max="100" data-k="style.logoX"></div><div><label>Logo Y (%)</label><input type="range" min="0" max="20" data-k="style.logoY"></div></div>
+ <div class="grid2"><div><label>Border color</label><input type="color" data-k="style.logoBorder"></div><div><label>Background color</label><input type="color" data-k="style.logoBg"></div></div>
+ <h2>📐 Question box size &amp; position</h2>
+ <div class="grid2"><div><label>X position (%)</label><input type="range" min="0" max="90" data-k="style.qx"></div><div><label>Y position (%)</label><input type="range" min="0" max="80" data-k="style.qy"></div></div>
+ <div class="grid2"><div><label>Width (%)</label><input type="range" min="20" max="100" data-k="style.qw"></div><div><label>Height (%)</label><input type="range" min="8" max="65" data-k="style.qh"></div></div>
+ <h2>What to read</h2>
+ <label><input type="checkbox" data-k="set.readChoices"> Read the answer choices after the question</label>
+ <label><input type="checkbox" data-k="set.speakAns"> Read the correct answer at reveal</label>
+ <div class="grid2">
+  <div><label>Answer phrase</label><input data-k="set.ansPhrase"></div>
+  <div><label>Pause between audios (sec)</label><input type="number" step="0.1" min="0" max="5" data-k="set.gap"></div>
+ </div>
+ <label>Voice volume</label><input type="range" data-k="set.vvol" min="0" max="1" step="0.05">
+ <button class="secondary" id="bTestVoice">🔊 Test voice</button>
+</div>
+</section>
+
+<div class="previewWrap"><div class="pv">
+ <canvas id="cv" width="720" height="1280"></canvas>
+ <div class="ctl">
+  <button class="secondary" id="bPrev">⏮</button>
+  <button id="bPlay">▶ Play</button>
+  <button class="secondary" id="bStop">⏹ Stop</button>
+  <button class="secondary" id="bNext">⏭</button>
+  <button class="secondary" id="bFs">⛶</button>
+  <button class="secondary" id="bPng">PNG</button>
+  <select data-k="style.size">
+   <option value="720x1280">9:16 · 720×1280</option>
+   <option value="1080x1920">9:16 HD · 1080×1920</option>
+   <option value="1280x720">16:9 · 1280×720</option>
+   <option value="1920x1080">16:9 HD · 1920×1080</option>
+   <option value="1080x1080">1:1 · 1080×1080</option>
+   <option value="1080x1350">4:5 · 1080×1350</option>
+  </select>
+ </div>
+ <div class="action-row" style="justify-content:center;margin-top:10px">
+  <button class="green" id="bGen">🎙 Gen Audios</button>
+  <button id="bExp">🎬 Export</button>
+ </div>
+ <div class="gbar"><i id="gp"></i></div>
+ <div id="status"></div><div id="dl"></div><div class="hint">Quiz IQ · Updated 2026.12</div>
+</div></div>
+</div>
+<div id="adminGate" class="admin-gate" aria-hidden="true"><div class="admin-modal"><div class="brand-icon">🧠</div><h2>Quiz IQ Admin Console</h2><p class="hint">Private administrator access</p><label>Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="Enter PIN"><div class="action-row"><button id="adminPinGo">Unlock console</button><button class="secondary" id="adminPinClose">Close</button></div><div id="adminGenerator" hidden><hr><b>Generate a key for another user</b><label>User Machine ID</label><input id="targetMachineId" placeholder="Paste user's Machine ID"><button id="makeUserKey">Generate user key</button><label>Generated key</label><div class="row"><input id="generatedUserKey" readonly><button class="secondary" id="copyUserKey">Copy key</button></div><p class="hint">Give this key to the user. It is bound to the Machine ID entered above.</p></div></div></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LET=['ក','ខ','គ','ឃ'];
+let FONT='\"Noto Sans Khmer\",system-ui,sans-serif', ENFONT='Arial,sans-serif';
+const CANCEL={cancel:true};
+let ST={kmFont:'Noto Sans Khmer',enFont:'Arial',theme:'blue',logo:'QUIZ 101',logoOn:true,logoSize:58,logoX:50,logoY:5,logoBorder:'#d5b64a',logoBg:'#061431',logoBorderW:2,logoData:'',qx:4,qy:17,qw:92,qh:26,qTag:'សំណួរចំណេះដឹង',aTag:'ជម្រើស',titleOn:true,titleSpeak:true,titleKm:'សំណួរទី',titleEn:'Question',titleSecs:2.5,ansStyle:'filled',ansBg:'#0b3b78',ansBorder:'#48caff',ansText:'#ffffff',ansCorrect:'#00a96b',ansRadius:12,ansGap:9,ansFont:1,secs:5,cdSnd:'tick',slSnd:'whoosh',rvSnd:'ding',vol:.8,timer:'yes',tscale:1,size:'720x1280'};
+let SET={voiceOn:true,prov:'gemini',gemKeys:[],gemModels:'gemini-2.5-flash-preview-tts\ngemini-2.5-pro-preview-tts',gemFemale:'Kore',gemMale:'Puck',gemVoice:'Kore',edgeUrls:'https://voicedub-kwto.onrender.com',edgeFemale:'km-KH-SreymomNeural',edgeMale:'km-KH-PisethNeural',edgeGender:'female',lang:'km-KH',voice:'',rate:1,oaKey:'',oaBase:'https://api.openai.com/v1',oaModel:'gpt-4o-mini-tts',oaVoice:'alloy',elKey:'',elVoice:'21m00Tcm4TlvDq8ikWAM',elModel:'eleven_multilingual_v2',gap:.5,readChoices:true,speakAns:true,ansPhrase:'ចម្លើយគឺ',vvol:1};
+const mk=(q,a,c,u='')=>({q,a,correct:c,imgUrl:u,audio:{}});
+const SAMPLE=`១. កន្លែងណាដែលមានប្រាសាទអង្គរវត្ត?
+A. សៀមរាប
+B. ភ្នំពេញ
+C. បាត់ដំបង
+D. កំពត
+Answer: A
+
+២. រាជធានីនៃប្រទេសកម្ពុជាគឺអ្វី?
+A. សៀមរាប
+B. ភ្នំពេញ
+C. បាត់ដំបង
+D. កំពត
+Answer: B
+
+៣. តើ ២ + ៣ ស្មើប៉ុន្មាន?
+A. ៤
+B. ៦
+C. ៥
+D. ៧
+Answer: C`;
+let slides=[];
+let W=720,H=1280,logoImg=null;
+
+/* ---------- persistence ---------- */
+function save(){try{localStorage.setItem('quiz101',JSON.stringify({ST,SET,slides:slides.map(s=>({q:s.q,a:s.a,correct:s.correct,imgUrl:(s.imgUrl||'').startsWith('blob:')?'':s.imgUrl}))}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('quiz101')||'null');if(d){Object.assign(ST,d.ST||{});Object.assign(SET,d.SET||{});if(!d.SET||!Object.prototype.hasOwnProperty.call(d.SET,'gemKeys'))SET.prov='gemini';if(d.slides&&d.slides.length)slides=d.slides.map(s=>mk(s.q,s.a,s.correct,s.imgUrl))}}catch(e){}}
+
+/* ---------- state ---------- */
+const S={i:0,revealed:false,titleCard:false,left:5,prog:0,t0:0,playing:false,paused:false,token:0,exporting:false};
+function toast(m,ms=3200){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.id);toast.id=setTimeout(()=>t.style.display='none',ms)}
+function status(m){$('status').textContent=m}
+
+/* ---------- script parser ---------- */
+const letterIdx=c=>{c=c.toUpperCase();const i='ABCD'.indexOf(c);return i>=0?i:'កខគឃ'.indexOf(c)};
+function parseScript(txt){
+ const blocks=txt.replace(/\r/g,'').split(/\n\s*\n+|\n-{3,}\s*\n/).map(b=>b.trim()).filter(Boolean),out=[];
+ for(const b of blocks){
+  const s=mk('',['','','',''],0),ql=[];let ans=null,m;
+  for(let line of b.split('\n')){
+   line=line.trim();if(!line||/^-{3,}$/.test(line))continue;
+   if(m=line.match(/^(?:answer|ans|correct|ចម្លើយ)\s*[:：=\-]\s*(.+)$/i)){ans=m[1].trim();continue}
+   if(m=line.match(/^\(?([A-Da-dកខគឃ])[\.\)\:\-។]\s*(.+)$/)){s.a[letterIdx(m[1])]=m[2].trim();continue}
+   ql.push(line);
+  }
+  s.q=ql.join('\n').replace(/^(?:(?:q(?:uestion)?|សំណួរ)\s*)?[\d០-៩]*\s*[\.\)\:：\-]\s*/i,'').trim();
+  if(ans!==null){const t=ans.replace(/[\.\)]/g,'').trim();let idx=-1;
+   if(/^[A-Da-dកខគឃ]$/.test(t))idx=letterIdx(t);else if(/^[1-4]$/.test(t))idx=+t-1;else idx=s.a.findIndex(x=>x===ans);
+   s.correct=idx<0?0:idx}
+  if(s.q)out.push(s);
+ }
+ return out;
+}
+
+/* ---------- audio: effects ---------- */
+let ctx,master,voiceG,dest;
+function ensureAudio(){
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();voiceG=ctx.createGain();dest=ctx.createMediaStreamDestination();voiceG.connect(master);master.connect(ctx.destination);master.connect(dest)}
+ master.gain.value=ST.vol;voiceG.gain.value=SET.vvol;
+ if(ctx.state==='suspended'&&!S.paused)ctx.resume();return ctx}
+function tone(f,d,o={}){const c=ensureAudio(),t=c.currentTime+(o.at||0),os=c.createOscillator(),ga=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);ga.gain.setValueAtTime(.0001,t);ga.gain.exponentialRampToValueAtTime(o.v||.5,t+.005);ga.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(ga);ga.connect(master);os.start(t);os.stop(t+d+.05)}
+function noise(d,f0,f1,v){const c=ensureAudio(),t=c.currentTime,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);const ga=c.createGain();ga.gain.setValueAtTime(.0001,t);ga.gain.exponentialRampToValueAtTime(v,t+d*.3);ga.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp);bp.connect(ga);ga.connect(master);s.start(t)}
+const CD={
+ tick:l=>tone(l?1800:1200,.04,{type:'square',v:.25}),
+ clock:(l,t)=>tone(t%2?700:950,.07,{type:'triangle',v:.6}),
+ beep:l=>tone(l?1320:880,.12,{v:.5}),
+ drum:()=>tone(160,.25,{to:45,v:.9}),
+ bell:l=>{const f=l?1568:1175;tone(f,.6,{v:.4});tone(f*2,.4,{v:.15})},
+ pop:l=>tone(l?900:450,.09,{to:l?1400:800,v:.6}),none:()=>{}};
+const SL={
+ whoosh:()=>noise(.45,300,3000,.5),
+ swipe:()=>tone(300,.25,{to:1200,v:.3,type:'triangle'}),
+ pop:()=>tone(500,.1,{to:1000,v:.6}),
+ chime:()=>[784,988,1175].forEach((f,i)=>tone(f,.35,{at:i*.07,v:.3})),
+ click:()=>tone(1000,.03,{type:'square',v:.3}),none:()=>{}};
+const RV={
+ ding:()=>{tone(988,.25,{v:.5});tone(1319,.5,{at:.12,v:.5})},
+ fanfare:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,{at:i*.11,type:'triangle',v:.5})),
+ applause:()=>noise(1.2,1500,4000,.35),none:()=>{}};
+
+/* ---------- audio: voice ---------- */
+const SRC=new Set();
+function playBuffer(buf){return new Promise(res=>{const c=ensureAudio(),s=c.createBufferSource();s.buffer=buf;s.connect(voiceG);SRC.add(s);s.onended=()=>{SRC.delete(s);res()};s.start()})}
+function stopVoice(){SRC.forEach(s=>{try{s.stop()}catch(e){}});SRC.clear();try{speechSynthesis.cancel()}catch(e){}}
+function speakBrowser(text){return new Promise(res=>{
+ if(!('speechSynthesis' in window)){res();return}
+ let to;const u=new SpeechSynthesisUtterance(text);u.lang=SET.lang;u.rate=SET.rate;u.volume=SET.vvol;
+ const v=speechSynthesis.getVoices().find(v=>v.voiceURI===SET.voice);if(v){u.voice=v;u.lang=v.lang}
+ u.onend=u.onerror=()=>{clearTimeout(to);res()};to=setTimeout(res,Math.max(15000,text.length*500));
+ speechSynthesis.speak(u)})}
+function khNum(n){return String(n).replace(/[0-9]/g,d=>'០១២៣៤៥៦៧៨៩'[+d]);}
+function titleFor(i){return `${ST.titleKm||'សំណួរទី'}${khNum(i+1)}. ${ST.titleEn||'Question'} ${['one','two','three','four','five','six','seven','eight','nine','ten'][i]||String(i+1)}`;}
+function partText(i,kind){const s=slides[i];if(!s)return'';
+ if(kind==='title')return ST.titleOn&&ST.titleSpeak?titleFor(i):'';
+ if(kind==='q')return s.q+(SET.readChoices?'. '+s.a.map((x,n)=>x?LET[n]+'. '+x:'').filter(Boolean).join('. '):'');
+ return SET.speakAns?`${SET.ansPhrase} ${LET[s.correct]}. ${s.a[s.correct]||''}`:'';}
+function ckey(t){return [SET.prov,SET.gemModels,SET.gemVoice,SET.edgeUrls,SET.oaModel,SET.oaVoice,SET.elVoice,SET.elModel,t].join('|')}
+function b64bytes(b64){const bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+function pcmToWav(pcm,sampleRate=24000){
+ const data=pcm instanceof Uint8Array?pcm:new Uint8Array(pcm),out=new ArrayBuffer(44+data.length),v=new DataView(out);
+ const ws=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ ws(0,'RIFF');v.setUint32(4,36+data.length,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,data.length,true);new Uint8Array(out,44).set(data);return out;
+}
+function gemKeyList(){const el=$('gemKeyList');if(!el)return;el.innerHTML=SET.gemKeys.length?SET.gemKeys.map((k,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px;border-bottom:1px solid #203b70"><span>Key ${i+1}: ••••${k.slice(-4)}</span><button class="danger" data-rmkey="${i}">Remove</button></div>`).join(''):'No Gemini API keys added yet.'}
+async function geminiFetch(text){
+ const keys=SET.gemKeys||[],models=String(SET.gemModels||'gemini-2.5-flash-preview-tts').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+ if(!keys.length)throw new Error('Add a Gemini API key in Settings.');
+ let lastErr;
+ for(let ki=0;ki<keys.length;ki++){
+  const key=keys[ki];
+  for(const model of models){
+   try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:SET.gemVoice||'Kore'}}}}})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(`Gemini ${r.status}: ${j.error?.message||'Request failed'}`);
+    const parts=j.candidates?.[0]?.content?.parts||[],audio=parts.find(p=>p.inlineData?.data);
+    if(!audio)throw new Error('Gemini returned no audio data.');
+    const raw=b64bytes(audio.inlineData.data),mime=audio.inlineData.mimeType||'';
+    const rate=+(mime.match(/rate=(\d+)/i)||[])[1]||24000;
+    return pcmToWav(raw,rate);
+   }catch(e){lastErr=e;}
+  }
+ }
+ throw lastErr||new Error('All Gemini keys/models failed.');
+}
+async function edgeFetch(text){
+ const urls=String(SET.edgeUrls||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+ if(!urls.length)throw new Error('No Edge TTS server URL configured.');
+ const voice=SET.edgeGender==='male'?SET.edgeMale:SET.edgeFemale;let last;
+ for(const base of urls){
+  try{
+   let url=base;
+   if(url.includes('{text}')||url.includes('{voice}'))url=url.replaceAll('{text}',encodeURIComponent(text)).replaceAll('{voice}',encodeURIComponent(voice||''));
+   else url=base.replace(/\/$/,'')+'/tts?text='+encodeURIComponent(text)+'&voice='+encodeURIComponent(voice||'');
+   const r=await fetch(url);if(!r.ok)throw new Error('Edge server '+r.status);
+   const ct=r.headers.get('content-type')||'';
+   if(ct.includes('json')){const j=await r.json();const b=j.audio||j.data||j.audio_base64;if(!b)throw new Error('Server JSON has no audio field.');return b64bytes(String(b).replace(/^data:audio\/[^;]+;base64,/,'')).buffer}
+   return await r.arrayBuffer();
+  }catch(e){last=e}
+ }
+ throw last||new Error('All Edge TTS servers failed.');
+}
+async function ttsFetch(text){
+ if(SET.prov==='gemini'){
+  try{return await geminiFetch(text)}
+  catch(e){toast('Gemini failed / quota reached. Switching to Edge TTS…',4500);return await edgeFetch(text)}
+ }
+ if(SET.prov==='edge')return await edgeFetch(text);
+ if(SET.prov==='openai'){
+  const r=await fetch(SET.oaBase.replace(/\/$/,'')+'/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+SET.oaKey,'Content-Type':'application/json'},body:JSON.stringify({model:SET.oaModel,voice:SET.oaVoice,input:text,response_format:'mp3'})});
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));return r.arrayBuffer();
+ }
+ if(SET.prov==='eleven'){
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(SET.elVoice),{method:'POST',headers:{'xi-api-key':SET.elKey,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text,model_id:SET.elModel})});
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));return r.arrayBuffer();
+ }
+ throw new Error('Select a TTS provider.');
+}
+let warned=false;
+async function speakPart(i,kind){
+ const t=partText(i,kind);if(!t)return;
+ if(SET.prov==='browser'){await speakBrowser(t);return}
+ const a=slides[i].audio&&slides[i].audio[kind];
+ if(a&&a.key===ckey(t))await playBuffer(a.buf);
+ else if(!warned){warned=true;toast('Some slides have no audio yet — press Generate Audios.')}
+}
+
+/* ---------- generate all audios ---------- */
+async function genAudio(){
+ if(SET.prov==='browser'){toast('Browser voice is spoken live while playing — nothing to generate. Choose Gemini or Edge TTS to create audio files.',5000);return}
+ if(SET.prov==='gemini'&&!(SET.gemKeys||[]).length){toast('Add a Gemini API key first.');switchTab('settings');return}
+ if(SET.prov==='edge'&&!String(SET.edgeUrls||'').trim()){toast('Add an Edge TTS server URL first.');switchTab('settings');return}
+ if(SET.prov==='openai'&&!SET.oaKey||SET.prov==='eleven'&&!SET.elKey){toast('Add the selected provider API key first.');switchTab('settings');return}
+ ensureAudio();warned=false;
+ const jobs=[];slides.forEach((s,i)=>['title','q','a'].forEach(k=>{const t=partText(i,k);if(t)jobs.push({i,k,t})}));
+ $('bGen').disabled=true;let n=0;
+ try{
+  for(const j of jobs){
+   n++;$('gp').style.width=(n/jobs.length*100)+'%';status(`Generating audio ${n}/${jobs.length}…`);
+   const sl=slides[j.i];sl.audio=sl.audio||{};const key=ckey(j.t);
+   if(sl.audio[j.k]&&sl.audio[j.k].key===key)continue;
+   const ab=await ttsFetch(j.t);sl.audio[j.k]={key,buf:await ctx.decodeAudioData(ab)};
+  }
+  // merged file: every clip, 0.5s (setting) gap from one to one
+  const sr=ctx.sampleRate,gap=Math.round(SET.gap*sr),clips=[];
+  slides.forEach((s,i)=>['title','q','a'].forEach(k=>{const a=s.audio&&s.audio[k];if(a&&partText(i,k))clips.push(a.buf)}));
+  let total=0;clips.forEach(b=>total+=b.length+gap);
+  const pcm=new Int16Array(total);let o=0;
+  clips.forEach(b=>{const d=b.getChannelData(0);for(let x=0;x<d.length;x++)pcm[o+x]=Math.max(-1,Math.min(1,d[x]))*32767;o+=b.length+gap});
+  const wav=new ArrayBuffer(44+pcm.length*2),v=new DataView(wav),ws=(p,s)=>[...s].forEach((c,x)=>v.setUint8(p+x,c.charCodeAt(0)));
+  ws(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcm.length*2,true);
+  new Int16Array(wav,44).set(pcm);
+  const url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
+  $('dl').innerHTML=`<a href="${url}" download="quiz-audio.wav">⬇ Download all audio (WAV, ${(total/sr).toFixed(1)}s, ${SET.gap}s gaps)</a>`;
+  status(`✅ Audio ready for ${slides.length} slides (${jobs.length} clips).`);toast('Audios generated ✔');
+ }catch(e){status('❌ '+e.message);toast('Audio error: '+e.message,6000)}
+ $('bGen').disabled=false;
+}
+async function testVoice(){
+ const t=partText(S.i,'q')||'Hello';
+ try{
+  if(SET.prov==='browser'){await speakBrowser(t)}
+  else{ensureAudio();const ab=await ttsFetch(t);await playBuffer(await ctx.decodeAudioData(ab))}
+ }catch(e){toast('Voice error: '+e.message,6000)}
+}
+
+/* ---------- playback engine ---------- */
+function wait(ms,tok){return new Promise((res,rej)=>{let el=0,last=performance.now();const id=setInterval(()=>{const n=performance.now();if(tok!==S.token){clearInterval(id);rej(CANCEL);return}if(!S.paused)el+=n-last;last=n;if(el>=ms){clearInterval(id);res()}},30)})}
+const chk=tok=>{if(tok!==S.token)throw CANCEL};
+async function run(from,tok){
+ try{
+  for(let i=from;i<slides.length;i++){
+   S.i=i;S.revealed=false;S.timerVisible=false;S.titleCard=!!ST.titleOn;S.left=ST.secs;S.prog=0;S.t0=performance.now();setActive();
+   SL[ST.slSnd]&&SL[ST.slSnd]();
+   if(S.titleCard){
+    await wait(Math.max(500,(+ST.titleSecs||2.5)*1000),tok);
+    if(SET.voiceOn&&ST.titleSpeak){await speakPart(i,'title');chk(tok);await wait(SET.gap*1000,tok)}
+    S.titleCard=false;S.t0=performance.now();
+   }else await wait(500,tok);
+   if(SET.voiceOn){await speakPart(i,'q');chk(tok);}
+   // Countdown starts only after the question and all answer choices finish, with a 0.5s pause.
+   await wait(500,tok);S.timerVisible=true;S.left=ST.secs;S.prog=0;
+   const N=Math.max(1,Math.min(60,parseInt(ST.secs,10)||5));
+   for(let t=N;t>=1;t--){
+    S.left=t;CD[ST.cdSnd]&&CD[ST.cdSnd](t===1,t);
+    for(let p=0;p<10;p++){S.prog=((N-t)+p/10)/N;await wait(100,tok)}
+   }
+   S.left=0;S.prog=1;S.revealed=true;RV[ST.rvSnd]&&RV[ST.rvSnd]();
+   await wait(700,tok);
+   if(SET.voiceOn&&SET.speakAns){await speakPart(i,'a');chk(tok)}
+   await wait(Math.max(SET.gap*1000,300),tok);
+  }
+ }catch(e){if(e===CANCEL)return false;throw e}
+ return true;
+}
+function idle(){S.revealed=false;S.timerVisible=false;S.titleCard=false;S.left=ST.secs;S.prog=0;S.t0=performance.now()}
+function startPlay(from){
+ ensureAudio();warned=false;S.paused=false;const tok=++S.token;S.playing=true;updUI();
+ run(from,tok).then(()=>{if(tok===S.token){S.playing=false;S.paused=false;updUI()}});
+}
+function stopPlay(){S.token++;stopVoice();S.playing=false;S.paused=false;if(ctx&&ctx.state==='suspended')ctx.resume();idle();updUI()}
+function togglePlay(){
+ if(S.exporting)return;
+ if(!S.playing){startPlay(S.i);return}
+ S.paused=!S.paused;
+ if(S.paused){ctx&&ctx.suspend();try{speechSynthesis.pause()}catch(e){}}
+ else{ctx&&ctx.resume();try{speechSynthesis.resume()}catch(e){}}
+ updUI();
+}
+function gotoSlide(i){
+ i=Math.max(0,Math.min(slides.length-1,i));
+ if(S.exporting)return;
+ if(S.playing){S.token++;stopVoice();if(ctx&&ctx.state==='suspended')ctx.resume();S.i=i;startPlay(i);return}
+ S.i=i;idle();setActive();
+}
+function updUI(){
+ $('bPlay').textContent=S.exporting?'⏺ Recording':!S.playing?'▶ Play':S.paused?'▶ Resume':'⏸ Pause';
+ $('bPlay').disabled=S.exporting;$('bExp').disabled=S.exporting;$('bGen').disabled=S.exporting;
+ $('bStop').textContent=S.exporting?'⏹ Cancel':'⏹ Stop';
+}
+
+/* ---------- export video ---------- */
+function pickMime(){return['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||''}
+async function exportVideo(){
+ if(!window.MediaRecorder||!cv.captureStream){toast('This browser cannot record video. Use Chrome.');return}
+ stopPlay();ensureAudio();await ctx.resume();warned=false;
+ if(SET.voiceOn&&SET.prov==='browser')toast('Browser voice is not captured in the file. Use OpenAI/ElevenLabs for voice inside the video.',5500);
+ else toast('Recording… keep this tab open and visible.',3500);
+ const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const mime=pickMime(),rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:(W>=1080||H>=1080)?8e6:5e6}),chunks=[];
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(r=>rec.onstop=r);
+ S.exporting=true;S.paused=false;const tok=++S.token;S.playing=true;updUI();status('⏺ Recording video…');
+ rec.start(500);
+ let ok=await run(0,tok);
+ if(ok){try{await wait(900,tok)}catch(e){ok=false}}
+ rec.stop();await done;
+ S.exporting=false;S.playing=false;idle();updUI();
+ if(ok){
+  const type=(mime||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(new Blob(chunks,{type}));
+  const filename=`quiz-video-${W}x${H}.${ext}`;
+  if(window.AndroidDownload&&window.AndroidDownload.saveVideo){
+   const dataUrl=await new Promise(resolve=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.readAsDataURL(new Blob(chunks,{type}))});
+   window.AndroidDownload.saveVideo(filename,type,String(dataUrl).split(',')[1]);
+   $('dl').textContent='Saved to your device Downloads folder: '+filename;
+  }else{
+   const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   $('dl').innerHTML=`<a href="${url}" download="quiz-video-${W}x${H}.${ext}">⬇ Download video again (${ext.toUpperCase()}, ${W}×${H})</a>`;
+  }
+  status('✅ Video exported.');toast('Video exported ✔');
+ }else{status('Export cancelled.')}
+}
+
+/* ---------- canvas renderer ---------- */
+const cv=$('cv'),g=cv.getContext('2d');
+const THEMES={
+ blue:{bg:['#03102c','#00143d','#02091d'],box:'#061b4d',glow:'#2ceaff',ring:'#078cff',letter:'#005bd6',tag:'#8b45ff',frame:'#dffaff'},
+ purple:{bg:['#150633','#1d0a4a','#08031a'],box:'#26105e',glow:'#d08cff',ring:'#a64dff',letter:'#6a2bd9',tag:'#e0409a',frame:'#f1e4ff'},
+ green:{bg:['#021a14','#03281f','#010c09'],box:'#06382b',glow:'#4dffb8',ring:'#00c875',letter:'#00875a',tag:'#0a9bd6',frame:'#e2fff3'},
+ sunset:{bg:['#2a0a0a','#3d1208','#150404'],box:'#4a1a0c',glow:'#ffb347',ring:'#ff6a3d',letter:'#d9481f',tag:'#c2185b',frame:'#fff0df'}};
+let dotPat=null;
+function mkPattern(){const c=document.createElement('canvas'),k=Math.max(1,Math.min(W,H)/390);c.width=c.height=Math.round(9*k);const x=c.getContext('2d');x.fillStyle='#168cff';x.beginPath();x.arc(c.width/2,c.height/2,1.2*k,0,7);x.fill();dotPat=g.createPattern(c,'repeat')}
+function setSize(v){[W,H]=v.split('x').map(Number);cv.width=W;cv.height=H;mkPattern()}
+const seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('km',{granularity:'word'}):null;
+const gseg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+const WC=new Map();
+function wrap(t,font,maxW){
+ const key=font+'|'+Math.round(maxW)+'|'+t;if(WC.has(key))return WC.get(key);
+ g.font=font;const lines=[];
+ for(const para of String(t).split('\n')){
+  let cur='';
+  const toks=seg?[...seg.segment(para)].map(x=>x.segment):para.split(/(\s+)/);
+  for(const tk of toks){
+   if(g.measureText(cur+tk).width<=maxW){cur+=tk;continue}
+   if(cur.trim()){lines.push(cur.trimEnd());cur=''}
+   const t2=tk.trimStart();
+   if(g.measureText(t2).width<=maxW){cur=t2;continue}
+   const chars=gseg?[...gseg.segment(t2)].map(x=>x.segment):Array.from(t2);
+   for(const ch of chars){if(g.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch}else cur+=ch}
+  }
+  lines.push(cur.trimEnd());
+ }
+ if(WC.size>400)WC.clear();WC.set(key,lines);return lines;
+}
+function fit(t,wt,start,minS,maxW,maxH,lh){
+ let s=start,lines;
+ for(;;){const f=`${wt} ${s}px ${FONT}`;lines=wrap(t,f,maxW);if(lines.length*s*lh<=maxH||s<=minS)break;s-=1}
+ return{s,lines};
+}
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+// Build a valid canvas font string for all preview/export text.
+function canvasFont(weight,size,family){
+ const px=Math.max(1,Number(size)||16);
+ return `${ST.boldAll?'900':(Number(weight)||700)} ${px}px ${family||FONT}`;
+}
+function tagDraw(txt,cx,cy,k,T){
+ g.font=canvasFont(800,14*k,FONT);const w=g.measureText(txt).width+26*k,h=26*k;
+ g.save();g.shadowColor=T.tag+'aa';g.shadowBlur=12*k;g.fillStyle=T.tag;rr(cx-w/2,cy-h/2,w,h,6*k);g.fill();g.restore();
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,cy+k);
+}
+function draw(){
+ const T=THEMES[ST.theme]||THEMES.blue,sl=slides[S.i]||slides[0];if(!sl)return;
+ const land=W>H*1.2,k=land?Math.min(W/693,H/390):Math.min(W/390,H/693),ts=ST.tscale||1;
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.textAlign='left';g.textBaseline='alphabetic';
+ // background
+ let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,T.bg[0]);gr.addColorStop(.52,T.bg[1]);gr.addColorStop(1,T.bg[2]);
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+ gr=g.createRadialGradient(W/2,H*.85,0,W/2,H*.85,Math.max(W,H)*.32);gr.addColorStop(0,T.ring+'aa');gr.addColorStop(1,T.ring+'00');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.save();g.beginPath();g.rect(0,0,W*.32,H);g.rect(W*.7,0,W*.3,H);g.clip();g.globalAlpha=.16;g.fillStyle=dotPat;g.fillRect(0,0,W,H);g.restore();
+ gr=g.createLinearGradient(0,0,0,H*.2);gr.addColorStop(0,'rgba(45,156,255,.4)');gr.addColorStop(1,'rgba(45,156,255,0)');g.fillStyle=gr;g.fillRect(W*.12,0,W*.22,H*.2);
+ g.save();g.strokeStyle=T.ring;g.lineWidth=2*k;g.shadowColor=T.ring;g.shadowBlur=16*k;g.beginPath();g.ellipse(W/2,H*.85,W*.6,H*.12,0,0,Math.PI*2);g.stroke();g.restore();
+ // layout
+ const L=land?{
+   logo:{cx:W*.265,cy:H*.03+22*k,r:22*k},qb:{x:W*.03,y:H*.21,w:W*.47,h:H*.5},an:{x:W*.54,y:H*.2,w:W*.43},
+   tm:{cx:W*.265,cy:H*.88-30*k,r:30*k},ph:{w:W*.24,h:H*.2,x:W*.97-W*.24,y:H*.93-H*.2}
+ }:{
+   logo:{cx:W/2,cy:H*.03+29*k,r:29*k},qb:{x:W*.04,y:H*.17,w:W*.92,h:H*.26},an:{x:W*.08,y:H*.48,w:W*.86},
+   tm:{cx:W/2,cy:H*.88-38*k,r:38*k},ph:{w:W*.34,h:H*.19,x:W*.95-W*.34,y:H*.76-H*.19}};
+ const fa=Math.min(1,(performance.now()-S.t0)/350);
+ g.save();g.globalAlpha=fa;g.translate(0,(1-fa)*16*k);
+ // logo
+ const lg=L.logo,lr=(ST.logoSize||58)*k/2,lx=W*(ST.logoX??50)/100,ly=H*(ST.logoY??5)/100+lr;
+ if(ST.logoOn!==false){g.save();g.shadowColor=(ST.logoBorder||'#d5b64a')+'88';g.shadowBlur=15*k;g.fillStyle=ST.logoBg||'#061431';g.strokeStyle=ST.logoBorder||'#d5b64a';g.lineWidth=(ST.logoBorderW||2)*k;g.beginPath();g.arc(lx,ly,lr,0,7);g.fill();if((ST.logoBorderW||2)>0)g.stroke();g.restore();if(logoImg&&logoImg.complete&&logoImg.naturalWidth){g.save();g.beginPath();g.arc(lx,ly,lr*.82,0,7);g.clip();g.drawImage(logoImg,lx-lr*.82,ly-lr*.82,lr*1.64,lr*1.64);g.restore()}else{g.textAlign='center';g.textBaseline='middle';g.font=`${lr*.65}px ${FONT}`;g.fillStyle='#fff';g.fillText('💡',lx,ly-lr*.22);g.font=canvasFont(900,lr*.27,FONT);g.fillStyle='#ffe05b';g.fillText(ST.logo||'QUIZ 101',lx,ly+lr*.42,lr*1.7)}}
+ // Intro title card before each question
+ if(S.titleCard){
+  const cx=W/2,cy=H*.49,bw=W*.84,bh=H*.24,bx=cx-bw/2,by=cy-bh/2;
+  g.save();g.shadowColor=T.glow;g.shadowBlur=28*k;g.fillStyle=T.box;g.strokeStyle=T.frame;g.lineWidth=4*k;rr(bx,by,bw,bh,24*k);g.fill();g.stroke();g.restore();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe36b';g.font=canvasFont(900,Math.min(W*.075,72*k),FONT);g.fillText(`${ST.titleKm||'សំណួរទី'}${khNum(S.i+1)}`,cx,cy-H*.045,bw*.9);
+  g.fillStyle='#fff';g.font=canvasFont(800,Math.min(W*.06,58*k),ENFONT);const en=['one','two','three','four','five','six','seven','eight','nine','ten'][S.i]||String(S.i+1);g.fillText(`${ST.titleEn||'Question'} ${en}`,cx,cy+H*.045,bw*.9);
+  g.fillStyle='#9dcaff';g.font=canvasFont(700,18*k,FONT);g.fillText('GET READY • THINK • CHOOSE',cx,by+bh+38*k);
+  g.restore();g.fillStyle='#18cfff';g.fillRect(0,H*.01,W*S.prog,3*k);return;
+ }
+ // question box
+ const qb=L.qb,portraitDefaults=ST.qx===4&&ST.qy===17&&ST.qw===92&&ST.qh===26;const qx=land&&portraitDefaults?3:ST.qx,qy=land&&portraitDefaults?21:ST.qy,qw=land&&portraitDefaults?47:ST.qw,qh=land&&portraitDefaults?50:ST.qh;qb.x=W*qx/100;qb.y=H*qy/100;qb.w=W*qw/100;qb.h=H*qh/100;g.save();g.shadowColor=T.glow+'99';g.shadowBlur=12*k;g.fillStyle=T.box;g.strokeStyle=T.frame;g.lineWidth=3*k;rr(qb.x,qb.y,qb.w,qb.h,10*k);g.fill();g.stroke();g.restore();
+ const qf=fit(sl.q||'',700,20*k*ts,9*k,qb.w-28*k,qb.h-56*k,1.55);
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=canvasFont(700,qf.s,FONT);
+ const qlh=qf.s*1.55,qTextTop=qb.y+qb.h/2-(qf.lines.length-1)*qlh/2;qf.lines.forEach((ln,j)=>g.fillText(ln,qb.x+qb.w/2,qTextTop+j*qlh));
+ tagDraw(ST.qTag||'',qb.x+qb.w/2,qb.y,k,T);tagDraw(ST.aTag||'',qb.x+qb.w/2,qb.y+qb.h,k,T);
+ // answers
+ const an=L.an,afs=Math.min(18*k*ts,land?18*k:99*k),tx=an.x+44*k,tw=an.w-44*k;let y=an.y;
+ for(let i=0;i<4;i++){
+  const txt=sl.a[i]||'',ok=S.revealed&&i===sl.correct,f=canvasFont(700,afs*(+ST.ansFont||1),FONT),lines=wrap(txt,f,tw-26*k),lh=afs*(+ST.ansFont||1)*1.4,rh=Math.max(42*k,lines.length*lh+16*k),rad=(+ST.ansRadius||0)*k,style=ST.ansStyle||'filled';
+  g.save();g.lineWidth=2*k;g.strokeStyle=ok?(ST.ansCorrect||'#00a96b'):(ST.ansBorder||T.ring);g.fillStyle=ok?(ST.ansCorrect||'#00a96b'):(style==='minimal'?'rgba(0,0,0,0)':(ST.ansBg||T.letter));rr(tx,y,tw,rh,style==='pill'?Math.min(rh/2,rad+8*k):rad);if(style!=='minimal')g.fill();g.stroke();g.restore();
+  g.save();g.shadowColor='#087bff88';g.shadowBlur=ok?0:10*k;g.fillStyle=ok?'#00a96b':T.letter;rr(an.x,y+(rh-34*k)/2,34*k,34*k,9*k);g.fill();g.restore();
+  g.fillStyle=ok?'#fff':(ST.ansText||'#ffffff');g.textAlign='center';g.textBaseline='middle';g.font=canvasFont(800,19*k,FONT);g.fillText(LET[i],an.x+17*k,y+rh/2+k);
+  g.fillStyle='#fff';g.textAlign='left';g.font=f;g.save();if(!ok){g.shadowColor='#000';g.shadowBlur=4*k;g.shadowOffsetY=2*k}
+  const sy=y+rh/2-(lines.length-1)*lh/2;lines.forEach((ln,j)=>g.fillText(ln,tx+8*k,sy+j*lh));g.restore();
+  y+=rh+(+ST.ansGap||9)*k;
+ }
+ // photo
+ const im=sl._img;if(im&&im.complete&&im.naturalWidth){
+  const p=L.ph,ir=im.naturalWidth/im.naturalHeight,pr=p.w/p.h;let sw,sh,sx,sy2;
+  if(ir>pr){sh=im.naturalHeight;sw=sh*pr;sx=(im.naturalWidth-sw)/2;sy2=0}else{sw=im.naturalWidth;sh=sw/pr;sx=0;sy2=(im.naturalHeight-sh)/2}
+  g.save();rr(p.x,p.y,p.w,p.h,4*k);g.clip();g.drawImage(im,sx,sy2,sw,sh,p.x,p.y,p.w,p.h);g.restore();
+  g.strokeStyle='#fff';g.lineWidth=2*k;rr(p.x,p.y,p.w,p.h,4*k);g.stroke();
+ }
+ // timer
+ if(ST.timer==='yes'&&S.timerVisible){
+  const tm=L.tm;g.save();g.shadowColor='#1aaaff';g.shadowBlur=22*k;g.strokeStyle=T.ring;g.lineWidth=4*k;g.beginPath();g.arc(tm.cx,tm.cy,tm.r+6*k,0,7);g.stroke();g.restore();
+  g.fillStyle=T.box;g.strokeStyle='#e8faff';g.lineWidth=5*k;g.beginPath();g.arc(tm.cx,tm.cy,tm.r,0,7);g.fill();g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=canvasFont(900,tm.r*.8,FONT);g.fillText(String(S.left).padStart(2,'0'),tm.cx,tm.cy+k);
+ }
+ // caption + counter
+ g.fillStyle='#9dcaff';g.textAlign='center';g.textBaseline='middle';g.font=`${11*k}px ${FONT}`;g.fillText('THINK • CHOOSE • LEARN',W/2,H-11*k);
+ g.textAlign='right';g.font=canvasFont(700,12*k,FONT);g.fillText(`${S.i+1} / ${slides.length}`,W-12*k,H*.03+14*k);
+ g.restore();
+ // progress
+ g.fillStyle='#18cfff';g.fillRect(0,H*.01,W*S.prog,3*k);
+}
+function loop(){try{draw()}catch(e){console.error("Quiz IQ preview error:",e);status("Preview error: "+(e.message||e));}requestAnimationFrame(loop)}
+
+/* ---------- slide editor UI ---------- */
+function loadImg(s){if(!s.imgUrl){s._img=null;return}const im=new Image();if(!s.imgUrl.startsWith('blob:'))im.crossOrigin='anonymous';im.onerror=()=>{s._img=null;toast('Image could not be loaded (CORS or bad URL).')};im.src=s.imgUrl;s._img=im}
+function renderChips(){$('chips').innerHTML=slides.map((_,i)=>`<button data-i="${i}" class="${i===S.i?'on':''}">${i+1}</button>`).join('')}
+function loadFields(){const s=slides[S.i];if(!s)return;$('fq').value=s.q;for(let n=0;n<4;n++)$('fa'+n).value=s.a[n]||'';$('fc').value=s.correct}
+function setActive(){renderChips();const ed=document.activeElement;if(!ed||!ed.closest||!ed.closest('#p-slide')||ed.tagName==='BUTTON')loadFields()}
+['fq','fa0','fa1','fa2','fa3','fc'].forEach(id=>$(id).addEventListener('input',()=>{
+ const s=slides[S.i];s.q=$('fq').value;for(let n=0;n<4;n++)s.a[n]=$('fa'+n).value;s.correct=+$('fc').value;save()}));
+$('fimgFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const s=slides[S.i];s.imgUrl=URL.createObjectURL(f);loadImg(s)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gotoSlide(+b.dataset.i)});
+$('bAdd').onclick=()=>{slides.push(mk('',['','','',''],0));save();gotoSlide(slides.length-1)};
+$('bDup').onclick=()=>{const s=slides[S.i],c=mk(s.q,[...s.a],s.correct,s.imgUrl);loadImg(c);slides.splice(S.i+1,0,c);save();gotoSlide(S.i+1)};
+$('bDel').onclick=()=>{if(slides.length<2){toast('Keep at least one slide.');return}slides.splice(S.i,1);save();gotoSlide(Math.min(S.i,slides.length-1))};
+$('bReveal').onclick=()=>{if(!S.playing){S.revealed=!S.revealed}};
+
+/* ---------- script panel ---------- */
+$('bScrSample').onclick=()=>{$('scriptBox').value=SAMPLE};
+function applyScript(add){
+ const p=parseScript($('scriptBox').value);
+ if(!p.length){$('scrMsg').textContent='⚠ No slides found. Check the format above.';return}
+ stopPlay();p.forEach(loadImg);
+ if(add){slides=slides.concat(p)}else{slides=p;S.i=0}
+ save();idle();setActive();loadFields();
+ const missing=p.filter(s=>s.a.some(x=>!x)).length;
+ $('scrMsg').textContent=`✅ ${p.length} slide(s) ${add?'added':'loaded'}.`+(missing?` ${missing} have fewer than 4 choices.`:'');
+}
+$('bScrReplace').onclick=()=>applyScript(false);
+$('bScrAdd').onclick=()=>applyScript(true);
+
+/* ---------- tabs & generic bindings ---------- */
+function switchTab(t){document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));}
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)});
+const objOf=k=>k.startsWith('style.')?ST:SET;
+function applyFonts(){FONT=`"${ST.kmFont||'Noto Sans Khmer'}",system-ui,sans-serif`;ENFONT=`"${ST.enFont||'Arial'}",sans-serif`;if(ST.customFontData){let st=document.getElementById('userFontFace');if(!st){st=document.createElement('style');st.id='userFontFace';document.head.appendChild(st)}st.textContent=`@font-face{font-family:"QuizIQCustom";src:url("${ST.customFontData}")}`;FONT=`"QuizIQCustom",${FONT}`;ENFONT=`"QuizIQCustom",${ENFONT}`}}
+function machineId(){let id=localStorage.getItem('quiziq_machine_id');if(!id){const bytes=new Uint8Array(16);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<16;i++)bytes[i]=Math.random()*256;id='QI-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();localStorage.setItem('quiziq_machine_id',id)}return id}
+function keyHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7)}
+function makeLicense(id){id=String(id||'').trim().toUpperCase();if(!/^QI-[A-F0-9]{32}$/.test(id))return '';return `QIQ-${id.slice(-8)}-${keyHash(id+'|QUIZ-IQ-2026-LOCAL-LICENSE')}`}
+function activateLicense(){const id=machineId(),v=$('licenseInput').value.trim().toUpperCase();if(v!==makeLicense(id)){toast('Invalid key for this Machine ID.');return}SET.deviceLicense=v;save();$('licenseState').textContent='✅ Quiz IQ license activated on this device.';toast('License activated.')}
+function copyText(t){if(!t)return toast('Nothing to copy.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Copied.')).catch(()=>fallbackCopy(t));else fallbackCopy(t)}
+function fallbackCopy(t){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('Copied.')}catch(e){toast('Copy failed; please select and copy manually.')}x.remove()}
+function initAdminGate(){let taps=0,last=0;$('appBrand').addEventListener('click',()=>{const now=Date.now();taps=(now-last<1300)?taps+1:1;last=now;if(taps>=5){taps=0;$('adminGate').classList.add('open');$('adminGate').setAttribute('aria-hidden','false');$('adminPin').value='';$('adminGenerator').hidden=true;$('adminPin').focus()}});$('adminPinGo').onclick=()=>{if($('adminPin').value!=='2026'){toast('Incorrect Admin PIN.');return}$('adminGenerator').hidden=false;toast('Admin console unlocked.')};$('adminPinClose').onclick=()=>{$('adminGate').classList.remove('open');$('adminGate').setAttribute('aria-hidden','true')};$('makeUserKey').onclick=()=>{const k=makeLicense($('targetMachineId').value);if(!k){toast('Enter a valid QI- Machine ID first.');return}$('generatedUserKey').value=k};$('copyUserKey').onclick=()=>copyText($('generatedUserKey').value);}
+function bindAll(){
+ document.querySelectorAll('[data-k]').forEach(el=>{
+  const [,key]=el.dataset.k.split('.'),o=objOf(el.dataset.k);
+  const setV=()=>{if(el.type==='checkbox')el.checked=!!o[key];else el.value=o[key]};
+  setV();
+  const h=()=>{
+   let v=el.type==='checkbox'?el.checked:(el.type==='number'||el.type==='range'||el.dataset.n!==undefined)?parseFloat(el.value):el.value;
+   if(typeof v==='number'&&isNaN(v))return;o[key]=v;save();onCfg(el.dataset.k);
+  };
+  el.addEventListener('input',h);el.addEventListener('change',h);if(el.dataset.k==='set.gemFemale'||el.dataset.k==='set.gemMale')el.addEventListener('change',()=>{SET.gemVoice=SET[el.dataset.k.split('.')[1]];const v=document.querySelector('[data-k=\"set.gemVoice\"]');if(v)v.value=SET.gemVoice;save()});
+ });
+}
+function onCfg(k){
+ if(k==='style.kmFont'||k==='style.enFont')applyFonts();
+ if(k==='style.size')setSize(ST.size);
+ if(k==='style.secs'&&!S.playing)idle();
+ if(k==='set.prov')showProv();
+ if(ctx&&master){master.gain.value=ST.vol;voiceG.gain.value=SET.vvol}
+}
+function showProv(){document.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.dataset.prov===SET.prov))}
+function fillVoices(){
+ if(!('speechSynthesis' in window))return;const sel=$('voiceSel'),vs=speechSynthesis.getVoices();if(!vs.length)return;
+ sel.innerHTML='<option value="">Auto (by language)</option>'+vs.sort((a,b)=>(/^km/i.test(b.lang)?1:0)-(/^km/i.test(a.lang)?1:0)).map(v=>`<option value="${v.voiceURI}">${v.lang.startsWith('km')?'⭐ ':''}${v.name} (${v.lang})</option>`).join('');
+ sel.value=SET.voice||'';
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=fillVoices}
+
+
+/* ---------- custom fonts and quick settings ---------- */
+if($('fontFile'))$('fontFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast('Choose a TTF, OTF, WOFF or WOFF2 font file.');return}const r=new FileReader();r.onload=()=>{ST.customFontData=String(r.result);ST.kmFont='QuizIQCustom';ST.enFont='QuizIQCustom';applyFonts();save();toast('Custom font installed for this browser.')};r.readAsDataURL(f)});
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'start'}));
+/* ---------- Gemini / logo controls ---------- */
+if($('gemKeyAdd'))$('gemKeyAdd').onclick=()=>{const k=$('gemKeyInput').value.trim();if(!k)return toast('Paste a Gemini API key first.');SET.gemKeys=SET.gemKeys||[];if(!SET.gemKeys.includes(k))SET.gemKeys.push(k);$('gemKeyInput').value='';save();gemKeyList();toast('Gemini key added.');};
+if($('gemKeyList'))$('gemKeyList').addEventListener('click',e=>{const b=e.target.closest('[data-rmkey]');if(!b)return;SET.gemKeys.splice(+b.dataset.rmkey,1);save();gemKeyList();});
+if($('gemFetchModels'))$('gemFetchModels').onclick=async()=>{if(!(SET.gemKeys||[]).length)return toast('Add a Gemini key first.');status('Fetching Gemini models…');try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(SET.gemKeys[0]));const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/tts|text-to-speech/i.test(m.name+' '+m.displayName)).map(m=>m.name.replace(/^models\//,''));if(names.length){SET.gemModels=names.join('\n');const el=document.querySelector('[data-k="set.gemModels"]');if(el)el.value=SET.gemModels;save();status('Found '+names.length+' TTS model(s).');toast('TTS models updated.')}else{status('No TTS model listed by this API key. Keeping known TTS model names.');toast('No TTS models returned; default model list retained.')}}catch(e){status('Model fetch failed: '+e.message);toast('Could not fetch models: '+e.message,6000)}};
+if($('gemTest'))$('gemTest').onclick=async()=>{try{const ab=await geminiFetch('Hello. This is a Gemini text to speech test.');ensureAudio();await playBuffer(await ctx.decodeAudioData(ab));status('Gemini voice test successful.')}catch(e){toast('Gemini test failed: '+e.message,6000)}};
+if($('edgeTest'))$('edgeTest').onclick=async()=>{try{const ab=await edgeFetch('Hello, this is an Edge TTS test.');ensureAudio();await playBuffer(await ctx.decodeAudioData(ab));status('Edge TTS test successful.')}catch(e){toast('Edge TTS test failed: '+e.message,6000)}};
+if($('logoFile'))$('logoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{ST.logoData=String(rd.result);logoImg=new Image();logoImg.onload=()=>{save();toast('Logo image added.');};logoImg.src=ST.logoData;};rd.readAsDataURL(f)});
+if($('logoRemove'))$('logoRemove').onclick=()=>{ST.logoData='';logoImg=null;$('logoFile').value='';save();toast('Uploaded logo removed.')};
+
+/* ---------- buttons ---------- */
+$('tCd').onclick=()=>CD[ST.cdSnd]&&CD[ST.cdSnd](false,1);
+$('tSl').onclick=()=>SL[ST.slSnd]&&SL[ST.slSnd]();
+$('tRv').onclick=()=>RV[ST.rvSnd]&&RV[ST.rvSnd]();
+$('bTestVoice').onclick=testVoice;
+$('bPlay').onclick=togglePlay;
+$('bStop').onclick=()=>stopPlay();
+$('bPrev').onclick=()=>gotoSlide(S.i-1);
+$('bNext').onclick=()=>gotoSlide(S.i+1);
+$('bFs').onclick=()=>{if(!document.fullscreenElement)cv.requestFullscreen&&cv.requestFullscreen();else document.exitFullscreen&&document.exitFullscreen()};
+$('bPng').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`quiz-slide-${S.i+1}.png`;a.click()});
+$('bGen').onclick=genAudio;
+$('bExp').onclick=exportVideo;
+
+
+/* Numeric value badges: show the exact current value beside every adjustable setting. */
+function initValueReadouts(){
+ document.querySelectorAll('#p-styles input[type="range"],#p-styles input[type="number"]').forEach(el=>{
+  if(el.dataset.readoutReady)return;el.dataset.readoutReady='1';
+  const badge=document.createElement('output');badge.className='value-readout';badge.setAttribute('aria-live','polite');
+  const label=el.closest('div')?.querySelector('label')||el.previousElementSibling;
+  if(label&&label.tagName==='LABEL')label.appendChild(badge);else el.insertAdjacentElement('afterend',badge);
+  const update=()=>{const v=el.value;badge.textContent=(v===''?'—':(el.step&&Number(el.step)<1?Number(v).toFixed(String(el.step).split('.')[1]?.length||1):v));};
+  el.addEventListener('input',update);el.addEventListener('change',update);update();
+ });
+}
+
+/* ---------- init ---------- */
+load();
+if(ST.boldAll===undefined)ST.boldAll=false;
+if(!slides.length)slides=parseScript(SAMPLE);
+slides.forEach(loadImg);
+bindAll();initValueReadouts();applyFonts();showProv();fillVoices();gemKeyList();initAdminGate();if(ST.logoData){logoImg=new Image();logoImg.src=ST.logoData}setSize(ST.size);idle();setActive();loadFields();updUI();
+$('scriptBox').value=SAMPLE;
+loop();
+</script>
+</body>
+</html>
